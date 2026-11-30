@@ -128,7 +128,9 @@ textarea:focus{border-color:var(--pink)}
 <script>
 /* ===== НАЛАШТУВАННЯ ===== */
 const CONFIG = {
-  HER_NAME: "",                 // за бажанням впиши її ім'я, наприклад "Олю"
+  BOT_TOKEN: "9206218810:AAGy4OfyuONd5fq75hiSSdRLnD56ta_NTkI",     // токен від @BotFather, у лапках
+  CHAT_ID: "2090723315",     // твій chat ID (число), у лапках
+  HER_NAME: "",                 // можна вписати її ім'я, наприклад "Олю"
   MAX_ESCAPES: 6                // скільки разів «Ні» втікає, перш ніж його можна натиснути
 };
 /* ========================= */
@@ -228,33 +230,28 @@ $('#send').onclick = async () => {
   if (!wishes) { $('#err').textContent = 'Напиши хоч щось — навіть «не знаю» 🙂'; return; }
   $('#err').textContent = '';
   $('#send').disabled = true;
+  show('#s4');
+  const env = $('#env');
+  setTimeout(() => env.classList.add('drop'), 400);
+  setTimeout(() => env.classList.add('close'), 1400);
+  setTimeout(() => env.classList.add('fly'), 2300);
+  setTimeout(() => { $('#bh').style.opacity = 1; $('#pass').classList.add('show'); }, 3300);
+  setTimeout(() => {
+    $('#sum').innerHTML = `<div>📅 <b>День:</b> ${esc(day)}</div><div>🕒 <b>Час:</b> ${esc(time)}</div><div>✨ <b>Побажання:</b></div><div class="wish">${esc(wishes)}</div>`;
+    show('#s5');
+  }, 6200);
 
+  // відправка тобі в Telegram
   try {
-    const response = await fetch('/api/telegram', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ day, time, wishes })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.ok) {
-      throw new Error(result.error || 'Не вдалося надіслати відповідь. Спробуй ще раз.');
-    }
-
-    // Анімація запускається тільки після успішного надсилання в Telegram.
-    show('#s4');
-    const env = $('#env');
-    setTimeout(() => env.classList.add('drop'), 400);
-    setTimeout(() => env.classList.add('close'), 1400);
-    setTimeout(() => env.classList.add('fly'), 2300);
-    setTimeout(() => { $('#bh').style.opacity = 1; $('#pass').classList.add('show'); }, 3300);
-    setTimeout(() => {
-      $('#sum').innerHTML = `<div>📅 <b>День:</b> ${esc(day)}</div><div>🕒 <b>Час:</b> ${esc(time)}</div><div>✨ <b>Побажання:</b></div><div class="wish">${esc(wishes)}</div>`;
-      show('#s5');
-    }, 6200);
-  } catch (e) {
-    $('#err').textContent = e.message || 'Помилка надсилання. Спробуй ще раз.';
-    $('#send').disabled = false;
-  }
+    if (CONFIG.BOT_TOKEN && !CONFIG.BOT_TOKEN.startsWith('ВСТАВ')) {
+      const text = `💌 Вона відповіла на запрошення!\n\n📅 День: ${day}\n🕒 Час: ${time}\n✨ Побажання:\n${wishes}`;
+      await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ chat_id: CONFIG.CHAT_ID, text })
+      });
+    } else console.log('Демо-режим (токен не вставлено):', {day, time, wishes});
+  } catch (e) { console.error(e); }
 };
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
