@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Маю до тебе одне питання 💌</title>
+<style>
+:root{--pink:#ff6b9d;--pink2:#ff8fb7;--bg1:#ffe3ee;--bg2:#ffd0e1;--ink:#4a2535;--card:#fff;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(160deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden}
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
+.hearts span{position:absolute;bottom:-40px;opacity:.5;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.card{position:relative;z-index:1;width:100%;max-width:440px;min-height:520px;background:var(--card);border-radius:28px;
+  box-shadow:0 20px 50px rgba(255,107,157,.25);padding:28px 22px;overflow:hidden}
+.screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:14px;animation:fade .6s ease both}
+.screen.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:1.55rem;margin:4px 0;line-height:1.25}
+p{margin:0;line-height:1.45}
+.sub{opacity:.7;font-size:.95rem}
+.cat{width:170px;height:170px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 28px;font-weight:600;transition:transform .15s,box-shadow .15s,background .2s}
+.btn{background:var(--pink);color:#fff;box-shadow:0 6px 16px rgba(255,107,157,.4)}
+.btn:hover:not(:disabled){transform:scale(1.05)}
+.btn:disabled{background:#e8cdd7;box-shadow:none;cursor:not-allowed}
+.btn.big{font-size:1.1rem;padding:14px 38px}
+.ghost{background:#f4eef1;color:var(--ink)}
+.row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:56px}
+#no.fly{position:fixed;z-index:50;transition:left .25s,top .25s}
+.grid{display:grid;gap:10px;width:100%}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.chip{background:#fff3f7;border:2px solid #ffd0e1;color:var(--ink);padding:12px 4px;border-radius:16px}
+.chip.sel{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.04)}
+.lab{font-weight:700;align-self:flex-start;margin-top:6px}
+textarea{width:100%;min-height:130px;border:2px solid #ffd0e1;border-radius:18px;padding:14px;font:inherit;color:var(--ink);resize:vertical;outline:none}
+textarea:focus{border-color:var(--pink)}
+.err{color:#d6336c;font-size:.9rem;min-height:1.2em}
+/* envelope */
+.stage{position:relative;width:240px;height:200px;margin:30px auto 10px;perspective:700px}
+.env{position:absolute;left:20px;right:20px;bottom:0;height:130px;transition:transform 1.2s cubic-bezier(.5,-0.3,.6,1),opacity 1.2s}
+.env .back{position:absolute;inset:0;background:#ff8fb7;border-radius:10px}
+.letter{position:absolute;left:14px;right:14px;top:-70px;height:110px;background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;transition:transform .9s ease;z-index:2}
+.env .front{position:absolute;inset:0;z-index:3;border-radius:10px;
+  background:linear-gradient(to top right,#ff6b9d 50%,transparent 50%) left/50% 100% no-repeat,linear-gradient(to top left,#ff6b9d 50%,transparent 50%) right/50% 100% no-repeat}
+.flap{position:absolute;left:0;right:0;top:0;height:70px;z-index:4;background:#ff4f8b;clip-path:polygon(0 0,100% 0,50% 100%);
+  transform-origin:top;transform:rotateX(180deg);transition:transform .7s ease}
+.env.drop .letter{transform:translateY(80px)}
+.env.close .flap{transform:rotateX(0)}
+.env.fly{transform:translate(120px,-340px) rotate(18deg) scale(.4);opacity:0}
+.big-heart{font-size:3.2rem;animation:beat 1s infinite}
+@keyframes beat{50%{transform:scale(1.2)}}
+.pass{font-size:1.6rem;font-weight:800;opacity:0;transform:translateY(10px);transition:all .8s}
+.pass.show{opacity:1;transform:none}
+.sum{background:#fff3f7;border-radius:18px;padding:14px 16px;width:100%;text-align:left;font-size:.98rem}
+.sum b{color:var(--pink)}
+.sum div+div{margin-top:6px}
+.wish{white-space:pre-wrap;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<div class="card">
+
+  <!-- 1. Запрошення -->
+  <section class="screen active" id="s1">
+    <div class="cat" data-cat="sad"></div>
+    <h1 id="hello">Привіт! 🌸</h1>
+    <p>Маю до тебе одне важливе питання...</p>
+    <h1>Підемо разом погуляти?</h1>
+    <div class="row" id="btnRow">
+      <button class="btn big" id="yes">Так 💖</button>
+      <button class="ghost" id="no">Ні</button>
+    </div>
+    <p class="sub" id="noMsg"></p>
+  </section>
+
+  <!-- 2. День і час -->
+  <section class="screen" id="s2">
+    <div class="cat" style="width:110px;height:110px" data-cat="happy"></div>
+    <h1>Ура! Коли тобі зручно?</h1>
+    <div class="lab">День</div>
+    <div class="grid g4" id="days"></div>
+    <div class="lab">Час</div>
+    <div class="grid g3" id="times"></div>
+    <button class="btn big" id="next1" disabled>Далі →</button>
+  </section>
+
+  <!-- 3. Побажання -->
+  <section class="screen" id="s3">
+    <h1>Твої побажання ✨</h1>
+    <p class="sub">Куди б хотілось піти, що робити, що з'їсти? Якщо не знаєш — так і напиши :)</p>
+    <textarea id="wishes" maxlength="800" placeholder="Напиши тут..."></textarea>
+    <div class="err" id="err"></div>
+    <button class="btn big" id="send">Надіслати 💌</button>
+  </section>
+
+  <!-- 4. Конверт -->
+  <section class="screen" id="s4">
+    <div class="stage">
+      <div class="env" id="env">
+        <div class="back"></div>
+        <div class="letter">💗</div>
+        <div class="front"></div>
+        <div class="flap"></div>
+      </div>
+    </div>
+    <div class="big-heart" id="bh" style="opacity:0">❤️</div>
+    <div class="pass" id="pass">Я передам Дімі</div>
+  </section>
+
+  <!-- 5. Фінал -->
+  <section class="screen" id="s5">
+    <div class="cat" data-cat="love"></div>
+    <h1>Все, домовились! 🎉</h1>
+    <p>До зустрічі!</p>
+    <div class="sum" id="sum"></div>
+  </section>
+
+</div>
+
+<script>
+/* ===== НАЛАШТУВАННЯ ===== */
+const CONFIG = {
+  BOT_TOKEN: "@KONTAVRI_LOVE_bot",     // токен від @BotFather, у лапках
+  CHAT_ID: "9206218810:AAFdMeWkOy9P6mX-w29tU2dgb-JgJ9bRQ74",     // твій chat ID (число), у лапках
+  HER_NAME: "",                 // можна вписати її ім'я, наприклад "Олю"
+  MAX_ESCAPES: 6                // скільки разів «Ні» втікає, перш ніж його можна натиснути
+};
+/* ========================= */
+
+const $ = s => document.querySelector(s);
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); };
+if (CONFIG.HER_NAME) $('#hello').textContent = 'Привіт, ' + CONFIG.HER_NAME + '! 🌸';
+
+/* фонові сердечка */
+const hb = $('#hearts');
+for (let i = 0; i < 16; i++) {
+  const s = document.createElement('span');
+  s.textContent = ['💗','💖','🌸','💕'][i % 4];
+  s.style.left = Math.random() * 100 + '%';
+  s.style.fontSize = (14 + Math.random() * 22) + 'px';
+  s.style.animationDuration = (9 + Math.random() * 10) + 's';
+  s.style.animationDelay = (-Math.random() * 15) + 's';
+  hb.appendChild(s);
+}
+
+/* котик (SVG) */
+function cat(mood) {
+  const eyes = mood === 'love'
+    ? '<text x="62" y="86" font-size="22" text-anchor="middle">💗</text><text x="118" y="86" font-size="22" text-anchor="middle">💗</text>'
+    : mood === 'happy'
+    ? '<path d="M50 82q12-16 24 0M106 82q12-16 24 0" stroke="#4a2535" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    : '<circle cx="62" cy="80" r="8" fill="#4a2535"/><circle cx="118" cy="80" r="8" fill="#4a2535"/><circle cx="65" cy="77" r="3" fill="#fff"/><circle cx="121" cy="77" r="3" fill="#fff"/>';
+  const mouth = mood === 'sad'
+    ? '<path d="M80 112q10-8 20 0" stroke="#4a2535" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    : '<path d="M78 106q12 14 24 0" stroke="#4a2535" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 180 180" width="100%" height="100%">
+    <ellipse cx="90" cy="160" rx="52" ry="18" fill="#ffd9a8"/>
+    <polygon points="34,60 40,14 76,42" fill="#ffb86b"/><polygon points="146,60 140,14 104,42" fill="#ffb86b"/>
+    <polygon points="42,50 44,28 62,42" fill="#ffc9d9"/><polygon points="138,50 136,28 118,42" fill="#ffc9d9"/>
+    <ellipse cx="90" cy="90" rx="62" ry="54" fill="#ffc47e"/>
+    <path d="M90 38v14M74 42l4 12M106 42l-4 12" stroke="#e8964a" stroke-width="5" stroke-linecap="round"/>
+    ${eyes}
+    <ellipse cx="90" cy="98" rx="6" ry="4.5" fill="#ff7a9c"/>
+    ${mouth}
+    <path d="M30 96h26M30 108l24-4M150 96h-26M150 108l-24-4" stroke="#4a2535" stroke-width="2" stroke-linecap="round"/>
+    ${mood==='sad'?'<ellipse cx="50" cy="104" rx="5" ry="8" fill="#9fd6ff" opacity=".8"/>':'<circle cx="46" cy="102" r="8" fill="#ff9db8" opacity=".5"/><circle cx="134" cy="102" r="8" fill="#ff9db8" opacity=".5"/>'}
+  </svg>`;
+}
+document.querySelectorAll('[data-cat]').forEach(el => el.innerHTML = cat(el.dataset.cat));
+
+/* ===== «Ні» втікає ===== */
+const no = $('#no'); let escapes = 0, flying = false;
+function runAway() {
+  if (escapes >= CONFIG.MAX_ESCAPES) return;
+  escapes++;
+  if (!flying) {
+    const r = no.getBoundingClientRect();
+    const ph = document.createElement('button');
+    ph.style.cssText = `width:${r.width}px;height:${r.height}px;visibility:hidden;padding:0`;
+    $('#btnRow').appendChild(ph);
+    no.classList.add('fly'); no.style.left = r.left + 'px'; no.style.top = r.top + 'px'; flying = true;
+  }
+  const w = no.offsetWidth, h = no.offsetHeight;
+  no.style.left = Math.max(8, Math.random() * (innerWidth - w - 16)) + 'px';
+  no.style.top = Math.max(8, Math.random() * (innerHeight - h - 16)) + 'px';
+  const msgs = ['Ей, куди ти? 😼','Не так швидко!','Ну ж бо, натисни «Так» 🥺','Кнопка боїться 🙈','Майже спіймала!'];
+  $('#noMsg').textContent = msgs[escapes % msgs.length];
+}
+no.addEventListener('mouseenter', runAway);
+no.addEventListener('touchstart', e => { if (escapes < CONFIG.MAX_ESCAPES) { e.preventDefault(); runAway(); } }, {passive:false});
+no.addEventListener('click', () => {
+  if (escapes < CONFIG.MAX_ESCAPES) return runAway();
+  no.style.transition = 'transform .4s,opacity .4s'; no.style.transform = 'scale(0)'; no.style.opacity = 0;
+  setTimeout(() => no.remove(), 400);
+  $('#noMsg').textContent = 'Ой, кнопка зникла... Лишився тільки один варіант 😏';
+});
+$('#yes').addEventListener('click', () => show('#s2'));
+
+/* ===== День і час ===== */
+let day = '', time = '';
+const DAYS = ['Вівторок','Середа','Четвер',"П'ятниця"];
+const TIMES = ['15:00','16:00','17:00','18:00','19:00','20:00'];
+function chips(box, arr, labels, cb) {
+  arr.forEach((v, i) => {
+    const b = document.createElement('button'); b.className = 'chip';
+    b.textContent = labels ? labels[i] : v;
+    b.onclick = () => {
+      box.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+      b.classList.add('sel'); cb(v);
+      $('#next1').disabled = !(day && time);
+    };
+    box.appendChild(b);
+  });
+}
+chips($('#days'), DAYS, ['Вт','Ср','Чт','Пт'], v => day = v);
+chips($('#times'), TIMES, null, v => time = v);
+$('#next1').onclick = () => show('#s3');
+
+/* ===== Надіслати ===== */
+$('#send').onclick = async () => {
+  const wishes = $('#wishes').value.trim();
+  if (!wishes) { $('#err').textContent = 'Напиши хоч щось — навіть «не знаю» 🙂'; return; }
+  $('#err').textContent = '';
+  $('#send').disabled = true;
+  show('#s4');
+  const env = $('#env');
+  setTimeout(() => env.classList.add('drop'), 400);
+  setTimeout(() => env.classList.add('close'), 1400);
+  setTimeout(() => env.classList.add('fly'), 2300);
+  setTimeout(() => { $('#bh').style.opacity = 1; $('#pass').classList.add('show'); }, 3300);
+  setTimeout(() => {
+    $('#sum').innerHTML = `<div>📅 <b>День:</b> ${esc(day)}</div><div>🕒 <b>Час:</b> ${esc(time)}</div><div>✨ <b>Побажання:</b></div><div class="wish">${esc(wishes)}</div>`;
+    show('#s5');
+  }, 6200);
+
+  // відправка тобі в Telegram
+  try {
+    if (CONFIG.BOT_TOKEN && !CONFIG.BOT_TOKEN.startsWith('ВСТАВ')) {
+      const text = `💌 Вона відповіла на запрошення!\n\n📅 День: ${day}\n🕒 Час: ${time}\n✨ Побажання:\n${wishes}`;
+      await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ chat_id: CONFIG.CHAT_ID, text })
+      });
+    } else console.log('Демо-режим (токен не вставлено):', {day, time, wishes});
+  } catch (e) { console.error(e); }
+};
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
