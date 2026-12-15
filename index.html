@@ -13,8 +13,8 @@ body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(
 .hearts{position:fixed;inset:0;pointer-events:none;z-index:0}
 .hearts span{position:absolute;bottom:-40px;opacity:.5;animation:rise linear infinite}
 @keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
-.card{position:relative;z-index:1;width:100%;max-width:440px;min-height:520px;background:var(--card);border-radius:28px;
-  box-shadow:0 20px 50px rgba(255,107,157,.25);padding:28px 22px;overflow:hidden}
+.card{position:relative;z-index:1;width:100%;max-width:440px;min-height:520px;max-height:100%;overflow-y:auto;background:var(--card);border-radius:28px;
+  box-shadow:0 20px 50px rgba(255,107,157,.25);padding:28px 22px}
 .screen{display:none;flex-direction:column;align-items:center;text-align:center;gap:14px;animation:fade .6s ease both}
 .screen.active{display:flex}
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -31,10 +31,12 @@ button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 28p
 .ghost{background:#f4eef1;color:var(--ink)}
 .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:56px}
 #no.fly{position:fixed;z-index:50;transition:left .25s,top .25s}
-.grid{display:grid;gap:10px;width:100%}
+.grid{display:grid;gap:8px;width:100%}
 .g4{grid-template-columns:repeat(4,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
+.g7{grid-template-columns:repeat(7,1fr)}
 .chip{background:#fff3f7;border:2px solid #ffd0e1;color:var(--ink);padding:12px 4px;border-radius:16px}
+.g7 .chip{padding:12px 0;font-size:.9rem}
 .chip.sel{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.04)}
 .lab{font-weight:700;align-self:flex-start;margin-top:6px}
 textarea{width:100%;min-height:130px;border:2px solid #ffd0e1;border-radius:18px;padding:14px;font:inherit;color:var(--ink);resize:vertical;outline:none}
@@ -86,7 +88,7 @@ textarea:focus{border-color:var(--pink)}
     <div class="cat" style="width:110px;height:110px" data-cat="happy"></div>
     <h1>Ура! Коли тобі зручно?</h1>
     <div class="lab">День</div>
-    <div class="grid g4" id="days"></div>
+    <div class="grid g7" id="days"></div>
     <div class="lab">Час</div>
     <div class="grid g3" id="times"></div>
     <button class="btn big" id="next1" disabled>Далі →</button>
@@ -126,17 +128,24 @@ textarea:focus{border-color:var(--pink)}
 </div>
 
 <script>
-/* ===== НАЛАШТУВАННЯ ===== */
+/* ============================================================
+   НАЛАШТУВАННЯ — ТУТ ВСТАВЛЯЄШ ТОКЕН І CHAT ID
+   ============================================================ */
 const CONFIG = {
-  BOT_TOKEN: "9206218810:AAGy4OfyuONd5fq75hiSSdRLnD56ta_NTkI",     // токен від @BotFather, у лапках
-  CHAT_ID: "2090723315",     // твій chat ID (число), у лапках
-  HER_NAME: "",                 // можна вписати її ім'я, наприклад "Олю"
-  MAX_ESCAPES: 6                // скільки разів «Ні» втікає, перш ніж його можна натиснути
+  // 👇 ВСТАВ СЮДИ ТОКЕН БОТА від @BotFather (між лапками), напр. "123456789:AAE...xyz"
+  BOT_TOKEN: "9206218810:AAGy4OfyuONd5fq75hiSSdRLnD56ta_NTkI",
+
+  // 👇 ВСТАВ СЮДИ СВІЙ CHAT ID (між лапками), напр. "123456789"
+  CHAT_ID: "2090723315",
+
+  HER_NAME: "",    // можна вписати її ім'я в кличному відмінку, наприклад "Олю"
+  MAX_ESCAPES: 6   // скільки разів «Ні» втікає, перш ніж його можна натиснути
 };
-/* ========================= */
+/* ============================================================ */
 
 const $ = s => document.querySelector(s);
 const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if (CONFIG.HER_NAME) $('#hello').textContent = 'Привіт, ' + CONFIG.HER_NAME + '! 🌸';
 
 /* фонові сердечка */
@@ -206,8 +215,12 @@ $('#yes').addEventListener('click', () => show('#s2'));
 
 /* ===== День і час ===== */
 let day = '', time = '';
-const DAYS = ['Вівторок','Середа','Четвер',"П'ятниця"];
-const TIMES = ['15:00','16:00','17:00','18:00','19:00','20:00'];
+const DAYS = ['Понеділок','Вівторок','Середа','Четвер',"П'ятниця",'Субота','Неділя'];
+const DAYS_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+const TIMES = [];
+for (let h = 15; h <= 20; h++) {
+  TIMES.push(h + ':00');
+}
 function chips(box, arr, labels, cb) {
   arr.forEach((v, i) => {
     const b = document.createElement('button'); b.className = 'chip';
@@ -220,7 +233,7 @@ function chips(box, arr, labels, cb) {
     box.appendChild(b);
   });
 }
-chips($('#days'), DAYS, ['Вт','Ср','Чт','Пт'], v => day = v);
+chips($('#days'), DAYS, DAYS_SHORT, v => day = v);
 chips($('#times'), TIMES, null, v => time = v);
 $('#next1').onclick = () => show('#s3');
 
@@ -243,7 +256,7 @@ $('#send').onclick = async () => {
 
   // відправка тобі в Telegram
   try {
-    if (CONFIG.BOT_TOKEN && !CONFIG.BOT_TOKEN.startsWith('ВСТАВ')) {
+    if (CONFIG.BOT_TOKEN && CONFIG.CHAT_ID) {
       const text = `💌 Вона відповіла на запрошення!\n\n📅 День: ${day}\n🕒 Час: ${time}\n✨ Побажання:\n${wishes}`;
       await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
         method: 'POST',
@@ -253,7 +266,6 @@ $('#send').onclick = async () => {
     } else console.log('Демо-режим (токен не вставлено):', {day, time, wishes});
   } catch (e) { console.error(e); }
 };
-function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
 </body>
 </html>
