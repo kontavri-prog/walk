@@ -32,25 +32,13 @@ button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 28p
 .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:56px}
 #no.fly{position:fixed;z-index:50;transition:left .25s,top .25s}
 .grid{display:grid;gap:8px;width:100%}
+.g4{grid-template-columns:repeat(4,1fr)}
 .g3{grid-template-columns:repeat(3,1fr)}
+.g7{grid-template-columns:repeat(7,1fr)}
 .chip{background:#fff3f7;border:2px solid #ffd0e1;color:var(--ink);padding:12px 4px;border-radius:16px}
+.g7 .chip{padding:12px 0;font-size:.9rem}
 .chip.sel{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.04)}
 .lab{font-weight:700;align-self:flex-start;margin-top:6px}
-
-/* календар */
-.cal{width:100%}
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cal-title{font-weight:700;font-size:1.1rem}
-.nav{width:40px;height:40px;padding:0;border-radius:50%;background:#fff3f7;border:2px solid #ffd0e1;color:var(--ink);font-size:1.1rem}
-.nav:disabled{opacity:.35;cursor:not-allowed}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.wd{font-size:.78rem;opacity:.6;padding:4px 0}
-.dd{padding:0;aspect-ratio:1/1;border-radius:12px;background:#fff3f7;border:2px solid #ffd0e1;color:var(--ink);font-size:.95rem;font-weight:600}
-.dd:disabled{background:transparent;border-color:transparent;opacity:.25;cursor:not-allowed}
-.dd.sel{background:var(--pink);border-color:var(--pink);color:#fff;transform:scale(1.06)}
-.blank{visibility:hidden}
-.picked{font-size:.95rem;min-height:1.3em;opacity:.85}
-
 textarea{width:100%;min-height:130px;border:2px solid #ffd0e1;border-radius:18px;padding:14px;font:inherit;color:var(--ink);resize:vertical;outline:none}
 textarea:focus{border-color:var(--pink)}
 .err{color:#d6336c;font-size:.9rem;min-height:1.2em}
@@ -97,19 +85,10 @@ textarea:focus{border-color:var(--pink)}
 
   <!-- 2. День і час -->
   <section class="screen" id="s2">
-    <div class="cat" style="width:90px;height:90px" data-cat="happy"></div>
+    <div class="cat" style="width:110px;height:110px" data-cat="happy"></div>
     <h1>Ура! Коли тобі зручно?</h1>
     <div class="lab">День</div>
-    <div class="cal">
-      <div class="cal-head">
-        <button class="nav" id="prevM" aria-label="Попередній місяць">←</button>
-        <div class="cal-title" id="calTitle"></div>
-        <button class="nav" id="nextM" aria-label="Наступний місяць">→</button>
-      </div>
-      <div class="cal-grid" id="calWd"></div>
-      <div class="cal-grid" id="calDays"></div>
-    </div>
-    <div class="picked" id="picked"></div>
+    <div class="grid g7" id="days"></div>
     <div class="lab">Час</div>
     <div class="grid g3" id="times"></div>
     <button class="btn big" id="next1" disabled>Далі →</button>
@@ -234,25 +213,59 @@ no.addEventListener('click', () => {
 });
 $('#yes').addEventListener('click', () => show('#s2'));
 
-/* ===== Календар: з 20 грудня 2026 до кінця січня 2027 ===== */
-const START = new Date(2026, 11, 20);   // 20 грудня 2026
-const END   = new Date(2027, 0, 31);    // 31 січня 2027
-const MONTHS = [{y: 2026, m: 11}, {y: 2027, m: 0}];
-const MONTH_NAMES = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
-const MONTH_GEN = ['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
-const WEEKDAYS_FULL = ['неділя','понеділок','вівторок','середа','четвер',"п'ятниця",'субота'];
-const WEEKDAYS_SHORT = ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+/* ===== День і час ===== */
+let day = '', time = '';
+const DAYS = ['Середа','Четвер',"П'ятниця",'Субота','Неділя'];
+const DAYS_SHORT = ['Ср','Чт','Пт','Сб','Нд'];
+const TIMES = [];
+for (let h = 15; h <= 20; h++) {
+  TIMES.push(h + ':00');
+}
+function chips(box, arr, labels, cb) {
+  arr.forEach((v, i) => {
+    const b = document.createElement('button'); b.className = 'chip';
+    b.textContent = labels ? labels[i] : v;
+    b.onclick = () => {
+      box.querySelectorAll('.chip').forEach(c => c.classList.remove('sel'));
+      b.classList.add('sel'); cb(v);
+      $('#next1').disabled = !(day && time);
+    };
+    box.appendChild(b);
+  });
+}
+chips($('#days'), DAYS, DAYS_SHORT, v => day = v);
+chips($('#times'), TIMES, null, v => time = v);
+$('#next1').onclick = () => show('#s3');
 
-let day = '', dayKey = '', time = '', monthIdx = 0;
+/* ===== Надіслати ===== */
+$('#send').onclick = async () => {
+  const wishes = $('#wishes').value.trim();
+  if (!wishes) { $('#err').textContent = 'Напиши хоч щось — навіть «не знаю» 🙂'; return; }
+  $('#err').textContent = '';
+  $('#send').disabled = true;
+  show('#s4');
+  const env = $('#env');
+  setTimeout(() => env.classList.add('drop'), 400);
+  setTimeout(() => env.classList.add('close'), 1400);
+  setTimeout(() => env.classList.add('fly'), 2300);
+  setTimeout(() => { $('#bh').style.opacity = 1; $('#pass').classList.add('show'); }, 3300);
+  setTimeout(() => {
+    $('#sum').innerHTML = `<div>📅 <b>День:</b> ${esc(day)}</div><div>🕒 <b>Час:</b> ${esc(time)}</div><div>✨ <b>Побажання:</b></div><div class="wish">${esc(wishes)}</div>`;
+    show('#s5');
+  }, 6200);
 
-WEEKDAYS_SHORT.forEach(w => {
-  const d = document.createElement('div'); d.className = 'wd'; d.textContent = w; $('#calWd').appendChild(d);
-});
-
-function renderCal() {
-  const {y, m} = MONTHS[monthIdx];
-  $('#calTitle').textContent = MONTH_NAMES[m] + ' ' + y;
-  $('#prevM').disabled = monthIdx === 0;
-  $('#nextM').disabled = monthIdx === MONTHS.length - 1;
-  const box = $('#calDays'); box.innerHTML = '';
-  const offset = (new Date(y, m, 1).getDay() + 6) % 7;  // тиждень
+  // відправка тобі в Telegram
+  try {
+    if (CONFIG.BOT_TOKEN && CONFIG.CHAT_ID) {
+      const text = `💌 Вона відповіла на запрошення!\n\n📅 День: ${day}\n🕒 Час: ${time}\n✨ Побажання:\n${wishes}`;
+      await fetch(`https://api.telegram.org/bot${CONFIG.BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ chat_id: CONFIG.CHAT_ID, text })
+      });
+    } else console.log('Демо-режим (токен не вставлено):', {day, time, wishes});
+  } catch (e) { console.error(e); }
+};
+</script>
+</body>
+</html>
